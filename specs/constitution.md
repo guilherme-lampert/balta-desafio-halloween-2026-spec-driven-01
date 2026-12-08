@@ -4,13 +4,13 @@ Regras que valem para qualquer funcionalidade deste projeto. Toda regra aqui pre
 
 ## Stack
 
-- S-01: Runtime Node.js LTS (versão fixada no campo `engines` do `package.json`).
+- S-01: Runtime Node.js 24 LTS, na versão 24.15 ou superior, que é o mínimo exigido pelo CLI do NestJS 12. A versão é fixada no campo `engines` do `package.json`.
 - S-02: Linguagem TypeScript com `strict: true` no `tsconfig.json`.
-- S-03: Framework NestJS.
+- S-03: Framework NestJS 12, com projeto em módulos ES (ESM).
 - S-04: Banco de dados SQLite, em arquivo local para execução e em memória (`:memory:`) para testes.
 - S-05: Acesso a dados via TypeORM (`@nestjs/typeorm`). Nenhum SQL escrito à mão fora de migrações.
 - S-06: Validação de entrada via `class-validator` + `class-transformer` com `ValidationPipe` global.
-- S-07: Testes com Jest (unitários) e Supertest (integração/e2e).
+- S-07: Testes com Vitest (unitários e integração) e Supertest (requisições HTTP nos testes de integração).
 - S-08: Gerenciador de pacotes npm; o `package-lock.json` é versionado.
 - S-09: Todo o código da aplicação vive dentro da pasta `src/`.
 
@@ -41,11 +41,12 @@ test/                  # testes de integração (e2e)
 - A-06: Toda dependência é recebida por injeção de dependência do NestJS (nada de `new` em services/repositórios dentro de outras classes).
 - A-07: Configurações (caminho do banco, porta) vêm de variáveis de ambiente, com valor padrão definido em um único lugar.
 - A-08: Nenhuma dependência nova (pacote npm) entra sem justificativa escrita na seção "Decisões" do `plan.md`.
+- A-09: O esquema do banco só é alterado por migrações; `synchronize` é proibido em qualquer ambiente.
 
 ## Qualidade
 
 - Q-01: O projeto compila (`npm run build`) sem erros e sem warnings.
-- Q-02: O lint (`npm run lint`) passa sem erros.
+- Q-02: O lint com oxlint (`npm run lint`) passa sem erros.
 - Q-03: Toda regra de negócio tem ao menos um teste unitário.
 - Q-04: Todo endpoint tem ao menos um teste de integração do caminho feliz.
 - Q-05: Todo endpoint tem ao menos um teste de integração para cada resposta de erro documentada (ex.: 400, 404).
@@ -65,7 +66,7 @@ test/                  # testes de integração (e2e)
 - C-05: Identificadores públicos de recursos são GUID/UUID v4, validados na entrada (`ParseUUIDPipe` ou equivalente).
 - C-06: Respostas de criação retornam HTTP 201; consultas bem-sucedidas retornam HTTP 200.
 - C-07: Formatação automática com Prettier; o código commitado está formatado (`npm run format` não gera diff).
-- C-08: Proibido uso de `any` explícito (regra de lint `@typescript-eslint/no-explicit-any` ativa).
+- C-08: Proibido uso de `any` explícito (regra `typescript/no-explicit-any` do oxlint ativa como erro).
 - C-09: Testes unitários ficam ao lado do arquivo testado (`*.spec.ts`); testes de integração ficam em `test/` (`*.e2e-spec.ts`).
 - C-10: Mensagens de commit seguem Conventional Commits (`feat:`, `fix:`, `test:`, `docs:`, `chore:`, `refactor:`).
 
