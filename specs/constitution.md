@@ -4,7 +4,7 @@ Regras que valem para qualquer funcionalidade deste projeto. Toda regra aqui pre
 
 ## Stack
 
-- S-01: Runtime Node.js 24 LTS, na versão 24.15 ou superior, que é o mínimo exigido pelo CLI do NestJS 12. A versão é fixada no campo `engines` do `package.json`.
+- S-01: Runtime Node.js 26 LTS, na versão 26.15.0 ou superior dentro da linha 26. A versão é fixada no campo `engines` do `package.json` (`>=26.15.0 <27`).
 - S-02: Linguagem TypeScript com `strict: true` no `tsconfig.json`.
 - S-03: Framework NestJS 12, com projeto em módulos ES (ESM).
 - S-04: Banco de dados SQLite, em arquivo local para execução e em memória (`:memory:`) para testes.
