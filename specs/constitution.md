@@ -30,7 +30,9 @@ src/
     <modulo>.repository.ts   # acesso a dados (opcional, pode usar Repository<T> do TypeORM)
     entities/                # entidades do banco
     dto/                     # contratos de entrada e saída
-test/                  # testes de integração (e2e)
+test/
+  unit/                # testes unitários, espelhando a estrutura de src/
+  e2e/                 # testes de integração
 ```
 
 - A-01: O fluxo é sempre Controller → Service → Repositório. Nenhuma camada pula outra.
@@ -67,7 +69,7 @@ test/                  # testes de integração (e2e)
 - C-06: Respostas de criação retornam HTTP 201; consultas bem-sucedidas retornam HTTP 200.
 - C-07: Formatação automática com Prettier; o código commitado está formatado (`npm run format` não gera diff).
 - C-08: Proibido uso de `any` explícito (regra `typescript/no-explicit-any` do oxlint ativa como erro).
-- C-09: Testes unitários ficam ao lado do arquivo testado (`*.spec.ts`); testes de integração ficam em `test/` (`*.e2e-spec.ts`).
+- C-09: Nenhum teste fica dentro de `src/`. Testes unitários ficam em `test/unit/`, espelhando o caminho do arquivo testado em `src/` (`*.spec.ts`). Testes de integração ficam em `test/e2e/` (`*.e2e-spec.ts`).
 - C-10: Mensagens de commit seguem Conventional Commits (`feat:`, `fix:`, `test:`, `docs:`, `chore:`, `refactor:`).
 
 ## Governança
