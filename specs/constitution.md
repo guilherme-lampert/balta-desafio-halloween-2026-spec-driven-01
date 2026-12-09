@@ -32,7 +32,9 @@ src/
     dto/                     # contratos de entrada e saída
 test/
   unit/                # testes unitários, espelhando a estrutura de src/
-  e2e/                 # testes de integração
+  integration/         # testes de integração
+    http/              # via requisições HTTP, um arquivo por recurso
+    database/          # banco + migrações, sem HTTP
 ```
 
 - A-01: O fluxo é sempre Controller → Service → Repositório. Nenhuma camada pula outra.
@@ -55,21 +57,21 @@ test/
 - Q-06: Erro de validação de entrada sempre retorna HTTP 400 no formato ProblemDetails (RFC 9457: `type`, `title`, `status`, `detail`, `instance`).
 - Q-07: Recurso não encontrado sempre retorna HTTP 404 no formato ProblemDetails.
 - Q-08: Erros não tratados retornam HTTP 500 em ProblemDetails, sem expor stack trace no corpo da resposta.
-- Q-09: Todos os testes passam (`npm test` e `npm run test:e2e`) antes de qualquer commit na `main`.
+- Q-09: Todos os testes passam (`npm test` e `npm run test:integration`) antes de qualquer commit na `main`.
 - Q-10: A aplicação sobe (`npm run start`) sem erros no console.
 - Q-11: Testes não dependem de ordem de execução nem de estado deixado por outro teste (banco em memória recriado por suíte).
 
 ## Convenções
 
 - C-01: Código (nomes de classes, métodos, variáveis, arquivos) em inglês. Documentação em `specs/` em português.
-- C-02: Arquivos em `kebab-case` com sufixo do tipo do NestJS: `.controller.ts`, `.service.ts`, `.module.ts`, `.entity.ts`, `.dto.ts`, `.spec.ts`, `.e2e-spec.ts`.
+- C-02: Arquivos em `kebab-case` com sufixo do tipo do NestJS: `.controller.ts`, `.service.ts`, `.module.ts`, `.entity.ts`, `.dto.ts`, `.spec.ts`, `.int-spec.ts`.
 - C-03: Classes em `PascalCase`; métodos e variáveis em `camelCase`; constantes globais em `UPPER_SNAKE_CASE`.
 - C-04: Rotas em inglês, no plural e em `kebab-case` (ex.: `/passwords`, `/passwords/:id`).
 - C-05: Identificadores públicos de recursos são GUID/UUID v4, validados na entrada (`ParseUUIDPipe` ou equivalente).
 - C-06: Respostas de criação retornam HTTP 201; consultas bem-sucedidas retornam HTTP 200.
 - C-07: Formatação automática com Prettier; o código commitado está formatado (`npm run format` não gera diff).
 - C-08: Proibido uso de `any` explícito (regra `typescript/no-explicit-any` do oxlint ativa como erro).
-- C-09: Nenhum teste fica dentro de `src/`. Testes unitários ficam em `test/unit/`, espelhando o caminho do arquivo testado em `src/` (`*.spec.ts`). Testes de integração ficam em `test/e2e/` (`*.e2e-spec.ts`).
+- C-09: Nenhum teste fica dentro de `src/`. Testes unitários ficam em `test/unit/`, espelhando o caminho do arquivo testado em `src/` (`*.spec.ts`). Testes de integração ficam em `test/integration/` (`*.int-spec.ts`): os que fazem requisições HTTP em `test/integration/http/`, um arquivo por recurso; os de banco, sem HTTP, em `test/integration/database/`.
 - C-10: Mensagens de commit seguem Conventional Commits (`feat:`, `fix:`, `test:`, `docs:`, `chore:`, `refactor:`).
 
 ## Governança
