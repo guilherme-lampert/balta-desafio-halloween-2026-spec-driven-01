@@ -73,6 +73,7 @@ test/
 - C-08: Proibido uso de `any` explícito (regra `typescript/no-explicit-any` do oxlint ativa como erro).
 - C-09: Nenhum teste fica dentro de `src/`. Testes unitários ficam em `test/unit/`, espelhando o caminho do arquivo testado em `src/` (`*.spec.ts`). Testes de integração ficam em `test/integration/` (`*.int-spec.ts`): os que fazem requisições HTTP em `test/integration/http/`, um arquivo por recurso; os de banco, sem HTTP, em `test/integration/database/`.
 - C-10: Mensagens de commit seguem Conventional Commits (`feat:`, `fix:`, `test:`, `docs:`, `chore:`, `refactor:`).
+- C-11: Proibido usar barrel files: nenhum arquivo em `src/` ou `test/` reexporta o que outro arquivo define (`export * from`, `export { ... } from`). Todo import aponta para o arquivo que define o símbolo (ex.: `../passwords/entities/password.entity.js`, nunca `../passwords/index.js`).
 
 ## Governança
 
