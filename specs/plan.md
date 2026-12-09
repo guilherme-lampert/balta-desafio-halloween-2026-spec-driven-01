@@ -92,10 +92,13 @@ Cada decisão traz a justificativa e a origem.
   - **`--no-interactive`**: o resultado não depende de respostas digitadas na hora, então qualquer pessoa ou agente que rodar o comando obtém o mesmo projeto.
 
   Depois de gerar:
-  - Usa o `.gitignore` gerado pelo CLI e acrescenta `data/` (D-14). O repositório não tem `.gitignore` antes disso: o modelo original, voltado a .NET, foi removido por não se aplicar a este projeto.
+  - O `.gitignore` ignora `node_modules`, `data/` (D-14), `dist/` (saída do build), `coverage/` (relatório de cobertura, D-17) e `*.tsbuildinfo` (cache do compilador). O modelo original do repositório, voltado a .NET, foi removido por não se aplicar a este projeto.
+  - O `README.md` gerado pelo CLI é removido. Ele é só o modelo do Nest e conflita com o `readme.md` do desafio: em sistemas que não diferenciam maiúsculas de minúsculas (Windows, macOS), os dois não podem coexistir.
+  - O `AGENTS.md` gerado pelo CLI (mesmo com `--skip-skills`) é removido. Ele contradiz a constituição (testes ao lado do código, contra C-09; script `test:e2e`, contra D-17) e recomenda o NestJS Observe, fora do escopo. Agentes leem esse arquivo automaticamente; a fonte de verdade deste projeto é a pasta `specs/`.
+  - O pacote `@nestjs/mau` e o script `deploy` gerados pelo CLI são removidos. Servem para publicar na nuvem da Nest, o que está fora do escopo (A-08).
 
-- **D-01b: Adicionar Prettier manualmente.**
-  O NestJS 12 não gera mais o Prettier por padrão (a flag `--format` só formata os arquivos gerados). A constituição exige formatação automática (C-07), então `prettier` entra como dependência de desenvolvimento, com o script `npm run format`.
+- **D-01b: Usar o Prettier que o CLI já gera.**
+  O `nest new` instalou `prettier`, criou o `.prettierrc` e o script `npm run format`, o que atende C-07 sem dependência nova. Basta conferir a configuração e formatar o projeto.
 
 - **D-02: Usar o driver `better-sqlite3` no TypeORM (`type: 'better-sqlite3'`).**
   É síncrono, rápido e suporta `:memory:`, necessário para testes isolados (S-04, Q-11). O TypeORM tem suporte oficial a ele. Alternativa descartada: `sqlite3`, que é assíncrono e mais lento, sem ganho para este caso.
@@ -173,8 +176,8 @@ Cada decisão traz a justificativa e a origem.
   - A configuração gerada pelo CLI espera testes unitários dentro de `src/` e pode incluir um teste de exemplo `test/app.e2e-spec.ts`. Ela é ajustada conforme D-17, e o teste de exemplo e o script `test:e2e` gerados são removidos.
   - Os testes importam o código de `src/` por caminho relativo (ex.: `../../../src/passwords/password-generator.js`).
 
-- **D-17: Scripts de teste separados por tipo, sem cobertura.**
-  - O `vitest.config.ts` define dois projetos do Vitest (`test.projects`), cada um com `extends: true` para herdar a configuração da raiz (por exemplo, o plugin que o Nest usa para os decorators):
+- **D-17: Scripts de teste separados por tipo, mais um script de cobertura.**
+  - O `vitest.config.ts` define dois projetos do Vitest (`test.projects`), cada um com `extends: true` para herdar a configuração da raiz (por exemplo, a resolução de caminhos do `tsconfig`). O `vitest.config.e2e.ts` gerado pelo CLI é removido:
     - `unit`, que inclui `test/unit/**/*.spec.ts`;
     - `integration`, que inclui `test/integration/**/*.int-spec.ts`.
   - Scripts no `package.json`:
@@ -184,8 +187,11 @@ Cada decisão traz a justificativa e a origem.
     | `test` | `vitest run` | Roda unitários e integração, sem cobertura (Q-09) |
     | `test:unit` | `vitest run --project unit` | Só os unitários |
     | `test:integration` | `vitest run --project integration` | Só os de integração (Q-09) |
+    | `test:cov` | `vitest run --coverage` | Unitários e integração, com relatório de cobertura em `coverage/` |
 
-  - Não há scripts de cobertura. Eles exigiriam o pacote `@vitest/coverage-v8`, e a constituição não pede cobertura: ela exige testes por regra de negócio e por endpoint (Q-03 a Q-05), não uma porcentagem. Sem necessidade, a dependência não entra (A-08). Se o CLI já gerar um script de cobertura, ele é removido.
+  - O `test:cov` e o pacote `@vitest/coverage-v8` vêm do CLI, então não há dependência nova (A-08). Como o `vitest run` sem `--project` roda os dois projetos, a cobertura considera todos os testes. A cobertura mede `src/**` (`coverage.include`), para que arquivos sem nenhum teste também apareçam no relatório.
+  - Não há meta mínima de cobertura: a constituição exige testes por regra de negócio e por endpoint (Q-03 a Q-05), não uma porcentagem.
+  - Os scripts `test:watch` e `test:debug` gerados pelo CLI são mantidos, por serem só atalhos de desenvolvimento.
 
 ### Dependências adicionadas (A-08)
 
@@ -196,7 +202,6 @@ Além do que o `nest new` já instala:
 | `@nestjs/typeorm`, `typeorm` | Acesso a dados exigido pela constituição (S-05) |
 | `better-sqlite3`, `@types/better-sqlite3` | Driver SQLite (S-04, D-02) |
 | `class-validator`, `class-transformer` | Validação da entrada via `ValidationPipe` (S-06, D-07, D-08). Continuam suportados no NestJS 12; o Standard Schema é uma alternativa, não um substituto |
-| `prettier` (dev) | Formatação automática exigida por C-07 (D-01b) |
 
 ## Modelo de dados
 
