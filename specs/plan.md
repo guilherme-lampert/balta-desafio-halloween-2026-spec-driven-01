@@ -92,8 +92,7 @@ Cada decisão traz a justificativa e a origem.
   - **`--no-interactive`**: o resultado não depende de respostas digitadas na hora, então qualquer pessoa ou agente que rodar o comando obtém o mesmo projeto.
 
   Depois de gerar:
-  - O `src/readme.md` atual é removido, pois a pasta passa a ser do código da aplicação (S-09).
-  - O `.gitignore` da raiz é revisado: mantém o atual e acrescenta o que o CLI exigir, mais `data/` (D-14).
+  - Usa o `.gitignore` gerado pelo CLI e acrescenta `data/` (D-14). O repositório não tem `.gitignore` antes disso: o modelo original, voltado a .NET, foi removido por não se aplicar a este projeto.
 
 - **D-01b: Adicionar Prettier manualmente.**
   O NestJS 12 não gera mais o Prettier por padrão (a flag `--format` só formata os arquivos gerados). A constituição exige formatação automática (C-07), então `prettier` entra como dependência de desenvolvimento, com o script `npm run format`.

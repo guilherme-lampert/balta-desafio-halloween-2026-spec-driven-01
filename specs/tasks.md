@@ -11,7 +11,7 @@ Regras para executar (da constituição):
 
 | ID | Tarefa | Origem | Depende de | Concluída quando |
 |---|---|---|---|---|
-| T-01 | **(Humano)** Gerar o projeto com o comando do D-01. Remover `src/readme.md`. Revisar o `.gitignore`: manter o atual, acrescentar o que o CLI exigir e `data/` | D-01, D-14, S-03, S-08, S-09 | | `npm run build` e `npm run lint` passam; `src/readme.md` não existe; `data/` está no `.gitignore`; `package-lock.json` existe |
+| T-01 | **(Humano)** Gerar o projeto com o comando do D-01 e acrescentar `data/` ao `.gitignore` gerado pelo CLI | D-01, D-14, S-03, S-08, S-09 | | `npm run build` e `npm run lint` passam; `.gitignore` existe e contém `data/`; `package-lock.json` existe |
 | T-02 | Fixar `engines.node` em `>=26.15.0 <27` no `package.json`, conferir `strict: true` no `tsconfig.json` e ativar `typescript/no-explicit-any` como erro no oxlint | S-01, S-02, C-08 | T-01 | Os três itens estão presentes nos arquivos; um `any` explícito colocado de propósito faz `npm run lint` falhar (e é removido depois) |
 | T-03 | Instalar `prettier` (dev), criar a configuração e o script `format`; formatar o projeto | D-01b, C-07 | T-01 | `npm run format` roda e, rodado de novo, não gera diff |
 | T-04 | Configurar o Vitest com os projetos `unit` e `integration` e os scripts `test`, `test:unit` e `test:integration`. Remover o teste de exemplo, o script `test:e2e` e qualquer script de cobertura gerados pelo CLI | D-16, D-17, C-09 | T-01 | `vitest.config.ts` define os dois projetos com os padrões de arquivo da D-17; o `package.json` tem só esses três scripts de teste; não há teste dentro de `src/` |
