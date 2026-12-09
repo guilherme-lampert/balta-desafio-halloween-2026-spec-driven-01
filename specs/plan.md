@@ -12,7 +12,7 @@ O que precisa ser entregue:
 
 Restrições herdadas:
 
-- Stack fixada na constituição: Node.js 24, NestJS 12 (ESM), TypeScript strict, SQLite, TypeORM, class-validator, Vitest, Supertest, oxlint e Prettier (S-01 a S-08).
+- Stack fixada na constituição: Node.js 26, NestJS 12 (ESM), TypeScript strict, SQLite, TypeORM, class-validator, Vitest, Supertest, oxlint e Prettier (S-01 a S-08).
 - Projeto de aprendizado: sem criptografia nem autenticação (RN-10, Fora de escopo).
 
 ## Arquitetura
@@ -293,7 +293,7 @@ Todas as respostas de erro usam `Content-Type: application/problem+json` (D-12).
 ## Riscos
 
 - **R-01: O `better-sqlite3` é um módulo nativo e pode falhar ao instalar** em algumas máquinas (falta de binário pré-compilado ou de ferramentas de build).
-  *Mitigação:* usar Node.js 24 LTS (S-01), para o qual há binários prontos. Se falhar, trocar para o driver `sqlite3`. Essa troca afeta só a configuração do TypeORM (D-02).
+  *Mitigação:* usar Node.js 26 LTS (S-01) e uma versão do `better-sqlite3` que publique binários prontos para ele. Se falhar, trocar para o driver `sqlite3`. Essa troca afeta só a configuração do TypeORM (D-02).
 
 - **R-02: Testes de aleatoriedade podem dar falso positivo.** Uma única geração pode cumprir as regras por sorte.
   *Mitigação:* os testes de CA-03 e CA-04 geram muitas senhas (ex.: 1000) em tamanhos variados (16, 17, 64, 128) e verificam cada uma.
@@ -316,5 +316,5 @@ Todas as respostas de erro usam `Content-Type: application/problem+json` (D-12).
   - Há uma única entidade, sem relações.
   - Se a integração não funcionar, gerar o projeto com `--type cjs`. Nesse caso o CLI usa Jest em vez de Vitest, o que exige atualizar a regra S-07 da constituição.
 
-- **R-08: Versão mínima do Node.js.** O CLI do NestJS 12 (`nest new`, `nest generate`) exige Node.js 22.22.3+, 24.15+ ou 26+. Uma versão mais antiga falha ao gerar o projeto.
+- **R-08: Versão mínima do Node.js.** O CLI do NestJS 12 (`nest new`, `nest generate`) exige Node.js 22.22.3+, 24.15+ ou 26+. Uma versão mais antiga falha ao gerar o projeto. O projeto usa Node.js 26.15.0 (S-01), que atende esse mínimo.
   *Mitigação:* a versão é fixada em S-01 e no `engines` do `package.json`. Confira com `node --version` antes de rodar o D-01.
