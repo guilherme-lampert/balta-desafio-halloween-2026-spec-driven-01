@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { Repository } from 'typeorm';
 import { PasswordResponseDto } from './dto/password-response.dto.js';
@@ -23,5 +23,15 @@ export class PasswordsService {
     const saved = await this.passwordsRepository.save(entity);
 
     return new PasswordResponseDto(saved.id, saved.value, saved.createdAt);
+  }
+
+  async findById(id: string): Promise<PasswordResponseDto> {
+    const entity = await this.passwordsRepository.findOneBy({ id });
+
+    if (!entity) {
+      throw new NotFoundException(`Senha com id '${id}' não encontrada.`);
+    }
+
+    return new PasswordResponseDto(entity.id, entity.value, entity.createdAt);
   }
 }

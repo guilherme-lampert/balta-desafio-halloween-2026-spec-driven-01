@@ -1,3 +1,4 @@
+import { NotFoundException } from '@nestjs/common';
 import type { Repository } from 'typeorm';
 import { PasswordResponseDto } from '../../../src/passwords/dto/password-response.dto.js';
 import { PasswordEntity } from '../../../src/passwords/entities/password.entity.js';
@@ -21,11 +22,17 @@ function createFakeRepository() {
     return entity;
   });
 
+  const findOneBy = vi.fn(
+    async ({ id }: { id: string }) =>
+      saved.find((entity) => entity.id === id) ?? null,
+  );
+
   return {
     saved,
     save,
+    findOneBy,
     finishSave: () => resolveSave(),
-    repository: { save } as unknown as Repository<PasswordEntity>,
+    repository: { save, findOneBy } as unknown as Repository<PasswordEntity>,
   };
 }
 
@@ -104,6 +111,41 @@ describe('PasswordsService', () => {
       const second = await create();
 
       expect(first.id).not.toBe(second.id);
+    });
+  });
+
+  describe('findById', () => {
+    function storeEntity(): PasswordEntity {
+      const entity = new PasswordEntity();
+      entity.id = '3f1c2b9e-8a4d-4c6e-9b1a-2d7e5f0a1c3b';
+      entity.value = 'aK9#mQ2!xZ7@pL4$';
+      entity.createdAt = '2026-12-08T19:51:00.000Z';
+      fake.saved.push(entity);
+      return entity;
+    }
+
+    it('returns a PasswordResponseDto with the stored data for an existing id', async () => {
+      const entity = storeEntity();
+
+      const result = await service.findById(entity.id);
+
+      expect(fake.findOneBy).toHaveBeenCalledWith({ id: entity.id });
+      expect(result).toBeInstanceOf(PasswordResponseDto);
+      expect(result).not.toBeInstanceOf(PasswordEntity);
+      expect(result).toEqual({
+        id: entity.id,
+        password: entity.value,
+        createdAt: entity.createdAt,
+      });
+    });
+
+    it('throws NotFoundException for a nonexistent id (CB-08)', async () => {
+      storeEntity();
+      const missingId = '9b2d4e6f-1a3c-4b5d-8e7f-0a1b2c3d4e5f';
+
+      await expect(service.findById(missingId)).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 });
