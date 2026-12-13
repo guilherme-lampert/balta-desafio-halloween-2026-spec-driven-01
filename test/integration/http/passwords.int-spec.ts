@@ -92,4 +92,55 @@ describe('/passwords', () => {
       },
     );
   });
+
+  describe('GET /passwords/:id', () => {
+    it('returns 200 with the same password, id and createdAt as the POST (CA-06)', async () => {
+      const created = await request(app.getHttpServer())
+        .post('/passwords')
+        .send({ length: 20 })
+        .expect(201);
+
+      const response = await request(app.getHttpServer())
+        .get(`/passwords/${created.body.id}`)
+        .expect(200);
+
+      expect(response.body).toEqual({
+        id: created.body.id,
+        password: created.body.password,
+        createdAt: created.body.createdAt,
+      });
+    });
+
+    it('returns 400 in ProblemDetails for an invalid id (CA-07)', async () => {
+      const response = await request(app.getHttpServer())
+        .get('/passwords/abc')
+        .expect(400)
+        .expect('Content-Type', PROBLEM_DETAILS_CONTENT_TYPE);
+
+      expect(response.body).toEqual({
+        type: 'about:blank',
+        title: 'Bad Request',
+        status: 400,
+        detail: expect.stringContaining('uuid'),
+        instance: '/passwords/abc',
+      });
+    });
+
+    it('returns 404 in ProblemDetails for a valid UUID v4 that does not exist (CA-08)', async () => {
+      const id = '3f1c2b9e-8a4d-4c6e-9b1a-2d7e5f0a1c3b';
+
+      const response = await request(app.getHttpServer())
+        .get(`/passwords/${id}`)
+        .expect(404)
+        .expect('Content-Type', PROBLEM_DETAILS_CONTENT_TYPE);
+
+      expect(response.body).toEqual({
+        type: 'about:blank',
+        title: 'Not Found',
+        status: 404,
+        detail: expect.stringContaining(id),
+        instance: `/passwords/${id}`,
+      });
+    });
+  });
 });
