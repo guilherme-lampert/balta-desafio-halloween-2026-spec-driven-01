@@ -96,6 +96,7 @@ Cada decisão traz a justificativa e a origem.
   - O `README.md` gerado pelo CLI é removido. Ele é só o modelo do Nest e conflita com o `readme.md` do desafio: em sistemas que não diferenciam maiúsculas de minúsculas (Windows, macOS), os dois não podem coexistir.
   - O `AGENTS.md` gerado pelo CLI (mesmo com `--skip-skills`) é removido. Ele contradiz a constituição (testes ao lado do código, contra C-09; script `test:e2e`, contra D-17) e recomenda o NestJS Observe, fora do escopo. Agentes leem esse arquivo automaticamente; a fonte de verdade deste projeto é a pasta `specs/`.
   - O pacote `@nestjs/mau` e o script `deploy` gerados pelo CLI são removidos. Servem para publicar na nuvem da Nest, o que está fora do escopo (A-08).
+  - O `AppController` e o `AppService` gerados pelo CLI (`GET /` respondendo `Hello World!`) são removidos, e o `AppModule` deixa de registrá-los. São só exemplo do modelo do Nest, não atendem nenhum requisito da spec e não fazem parte da Arquitetura deste plano. Como só foram identificados depois de o `AppModule` passar a importar o `PasswordsModule`, a remoção é feita numa tarefa própria (T-18), e não na T-01.
 
 - **D-01b: Usar o Prettier que o CLI já gera.**
   O `nest new` instalou `prettier`, criou o `.prettierrc` e o script `npm run format`, o que atende C-07 sem dependência nova. Basta conferir a configuração e formatar o projeto.
